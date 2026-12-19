@@ -1,0 +1,7 @@
+services:
+  web:
+    build:
+      context: .
+      target: web
+    ports:
+      - "${PORT:-8080}:8080"

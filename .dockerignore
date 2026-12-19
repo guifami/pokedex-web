@@ -1,0 +1,9 @@
+.git
+.github
+.angular
+.astro
+.vscode
+coverage
+dist
+docs
+node_modules
