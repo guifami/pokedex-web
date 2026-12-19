@@ -1,0 +1,34 @@
+<img class="ball" src="pokeball.png" alt="" />
+<header>
+  <h1>Pokedex</h1>
+  <mat-form-field floatLabel="always">
+    <mat-label>Nome do Pokémon</mat-label>
+    <input
+      #search
+      matInput
+      type="search"
+      placeholder="Ex: Zapdos ou 145"
+      (keydown.enter)="pokedex.search(search.value)"
+      (input)="search.value || pokedex.search('')"
+    />
+  </mat-form-field>
+  <mat-slide-toggle [checked]="animated()" (change)="animated.set($event.checked)">
+    Imagens animadas
+  </mat-slide-toggle>
+</header>
+<main (scroll)="scrolled($event)" tabindex="-1">
+  <ul>
+    @for (pokemon of pokedex.pokemons(); track pokemon.id) {
+      <li>
+        <app-pokemon-card [pokemon]="pokemon" [animated]="animated()" (opened)="open(pokemon)" />
+      </li>
+    }
+  </ul>
+  @if (pokedex.loading()) {
+    <p role="status">Carregando...</p>
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando" />
+  }
+  @if (pokedex.problem(); as problem) {
+    <p role="alert">{{ messages[problem] }}</p>
+  }
+</main>

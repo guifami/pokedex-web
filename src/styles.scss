@@ -1,0 +1,50 @@
+@use 'sass:list';
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: mat.$azure-palette,
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: #1d1d1f;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+}
+
+/* Each type of Pokémon paints its cards and bars through these two variables. */
+$types: (
+  grass: #3e9709 #7eb95b,
+  fire: #fc0c0b #fd5d5c,
+  water: #0a7abc #5ba6d2,
+  normal: #a8a587 #c3bf9f,
+  flying: #5eb9b2 #74bfb9,
+  bug: #7a9d24 #a3c957,
+  poison: #a819d7 #c565e4,
+  electric: #d9b500 #ecd02f,
+  ground: #c4b03a #d8c766,
+  fighting: #e81319 #ef6165,
+  psychic: #ec0e63 #f55792,
+  rock: #776a3e #94834f,
+  ice: #1995a1 #65b8c0,
+  ghost: #8e55a4 #b38dc2,
+  dragon: #8a55fd #b18dfd,
+  dark: #5f4632 #916852,
+  steel: #7b8e8a #9fadab,
+  fairy: #e9699a #f796bb,
+);
+
+@each $name, $colors in $types {
+  [data-type='#{$name}'] {
+    --type: #{list.nth($colors, 1)};
+    --type-light: #{list.nth($colors, 2)};
+  }
+}

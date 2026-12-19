@@ -1,0 +1,12 @@
+<button type="button" [attr.data-type]="type()" (click)="opened.emit()">
+  <span class="info">
+    <span class="name">{{ pokemon().name }}</span>
+    @for (type of pokemon().types; track type) {
+      <span class="type">{{ type }}</span>
+    }
+  </span>
+  <img class="ball" src="pokeball.png" alt="" />
+  @if (image(); as source) {
+    <img class="picture" [src]="source" [alt]="pokemon().name" loading="lazy" />
+  }
+</button>
