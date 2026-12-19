@@ -39,6 +39,28 @@ describe('Pokedex', () => {
     expect(pokedex.loading()).toBe(true);
   });
 
+  it('shows each Pokémon as soon as it arrives', () => {
+    const page = new Subject<Pokemon[]>();
+    gateway.page.mockReturnValue(page);
+    pokedex.loadMore();
+    page.next(aPageOf(2));
+    expect(pokedex.pokemons()).toHaveLength(2);
+    expect(pokedex.loading()).toBe(true);
+
+    page.next(aPageOf(20));
+    page.complete();
+    expect(pokedex.pokemons()).toHaveLength(20);
+    expect(pokedex.loading()).toBe(false);
+  });
+
+  it('loads the list again when a search interrupted it', () => {
+    gateway.page.mockReturnValueOnce(NEVER);
+    pokedex.loadMore();
+    pokedex.search('zapdos');
+    pokedex.search('');
+    expect(pokedex.pokemons()).toHaveLength(20);
+  });
+
   it('reports a failure and lets the visitor try again', () => {
     gateway.page.mockReturnValue(throwError(() => new Error('offline')));
     pokedex.loadMore();

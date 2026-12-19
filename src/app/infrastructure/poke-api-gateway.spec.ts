@@ -37,7 +37,7 @@ describe('PokeApiGateway', () => {
 
   afterEach(() => http.verify());
 
-  it('loads the details of every Pokémon of a page, in order', () => {
+  it('gives the Pokémon of a page as they arrive, always in order', () => {
     let page: Pokemon[] = [];
     gateway.page(20, 2).subscribe((pokemons) => (page = pokemons));
 
@@ -45,6 +45,7 @@ describe('PokeApiGateway', () => {
       .expectOne(`${API}?offset=20&limit=2`)
       .flush({ results: [{ name: 'charizard' }, { name: 'squirtle' }] });
     http.expectOne(`${API}/squirtle`).flush(raw('squirtle'));
+    expect(page.map(({ name }) => name)).toEqual(['squirtle']);
     http.expectOne(`${API}/charizard`).flush(raw('charizard'));
 
     expect(page.map(({ name }) => name)).toEqual(['charizard', 'squirtle']);

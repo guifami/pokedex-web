@@ -12,6 +12,8 @@ export type Problem = 'not-found' | 'offline';
 export class Pokedex {
   private readonly gateway = inject(PokemonGateway);
   private readonly loaded = signal<readonly Pokemon[]>([]);
+  /** The part of the next page that is already here. A slow Pokémon does not hide the others. */
+  private readonly arriving = signal<readonly Pokemon[]>([]);
   private readonly found = signal<Pokemon | null>(null);
   private readonly searching = signal(false);
   private complete = false;
@@ -21,7 +23,7 @@ export class Pokedex {
   readonly problem = signal<Problem | null>(null);
   readonly pokemons = computed(() => {
     const found = this.found();
-    return this.searching() ? (found ? [found] : []) : this.loaded();
+    return this.searching() ? (found ? [found] : []) : [...this.loaded(), ...this.arriving()];
   });
 
   loadMore(): void {
@@ -30,9 +32,12 @@ export class Pokedex {
     }
     this.start();
     this.request = this.gateway.page(this.loaded().length, PAGE_SIZE).subscribe({
-      next: (page) => {
+      next: (page) => this.arriving.set(page),
+      complete: () => {
+        const page = this.arriving();
         this.complete = page.length < PAGE_SIZE;
         this.loaded.update((loaded) => [...loaded, ...page]);
+        this.arriving.set([]);
         this.loading.set(false);
       },
       error: () => this.fail('offline'),
@@ -43,11 +48,15 @@ export class Pokedex {
   search(text: string): void {
     const term = text.trim().toLowerCase();
     this.request?.unsubscribe();
+    this.arriving.set([]);
     this.loading.set(false);
     this.problem.set(null);
     this.found.set(null);
     this.searching.set(term !== '');
     if (!term) {
+      if (!this.loaded().length) {
+        this.loadMore();
+      }
       return;
     }
     this.start();
@@ -67,6 +76,7 @@ export class Pokedex {
   }
 
   private fail(problem: Problem): void {
+    this.arriving.set([]);
     this.loading.set(false);
     this.problem.set(problem);
   }
